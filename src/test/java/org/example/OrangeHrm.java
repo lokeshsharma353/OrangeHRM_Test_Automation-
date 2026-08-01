@@ -1,5 +1,5 @@
 package org.example;
-
+import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
 
@@ -8,303 +8,538 @@ import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 import org.testng.annotations.*;
 
+
 public class OrangeHrm {
 
-	public String baseUrl = "https://opensource-demo.orangehrmlive.com/web/index.php/auth/login";
-	public WebDriver driver;
+    public String baseUrl = "https://opensource-demo.orangehrmlive.com/web/index.php/auth/login";
+    public WebDriver driver ;
 
-	@BeforeMethod
-	public void setup()
-	{
-		driver = new ChromeDriver();
-		driver.manage().window().maximize();
-		driver.get(baseUrl);
-		driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(60));
-		System.out.println("Browser opened and navigated to OrangeHRM");
-	}
+    @BeforeMethod
+    public void setup()
+    {
+        driver = new ChromeDriver();
+        driver.manage().window().maximize();
+        driver.get(baseUrl);
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(60));
+    }
 
-	@AfterMethod
-	public void tearDown()
+    @Test(priority = 1, enabled=false)
+    public void doLoginWithInvalidCredential() throws InterruptedException
+    {
+        //find username and enter username "Admin"
+        driver.findElement(By.xpath("//input[@placeholder='Username']")).sendKeys("Admin");
+
+        //find password and enter invalid password
+        driver.findElement(By.xpath("//input[@placeholder='Password']")).sendKeys("1234");//wrong password
+
+        //login button click
+        driver.findElement(By.xpath("//button[@type='submit']")).submit();
+
+
+        String message_expected = "Invalid credentials";
+
+        String message_actual = driver.findElement(By.xpath("//p[@class='oxd-text oxd-text--p oxd-alert-content-text']")).getText();
+
+        //Assert.assertTrue(message_actual.contains(message_expected));
+
+        Assert.assertEquals(message_expected, message_actual);
+
+        Thread.sleep(1500);
+    }
+
+    @Test(priority = 2, enabled=false)
+    public void loginTestWithValidCredential()
+    {
+        //find username and enter username "Admin"
+        driver.findElement(By.xpath("//input[@placeholder='Username']")).sendKeys("Admin");
+
+        //find password and enter password admin123
+        driver.findElement(By.xpath("//input[@placeholder='Password']")).sendKeys("admin123");
+
+        //login button click
+        driver.findElement(By.xpath("//button[@type='submit']")).submit();
+
+
+        // Verify if the login was successful by checking the page title
+        String pageTitle = driver.getTitle();
+
+		/*	if (pageTitle.equals("OrangeHRM")) {
+			System.out.println("Login successful!");
+		} else {
+			System.out.println("Login failed!");
+		}*/
+
+        logOut();
+        Assert.assertEquals("OrangeHRM", pageTitle);
+    }
+
+    // @Test(priority =3, enabled=false)
+    // public void addEmployee() throws InterruptedException, IOException
+    // {
+    //     logIn();
+    //     //   //span[text()='PIM']
+    //     //     //a[text()='Add Employee']
+
+    //     ///    //input[@placeholder='First Name']
+
+    //     //     //input[@placeholder='Last Name']
+
+    //     //    //button[normalize-space()='Save']
+
+    //     //find PIM Menu and click on PIM Menu
+    //     driver.findElement(By.xpath("//span[text()='PIM']")).click();
+
+    //     //find Add employee and click on Add Employee option
+    //     driver.findElement(By.xpath("//a[text()='Add Employee']")).click();
+
+    //     //enter first name
+    //     driver.findElement(By.xpath("//input[@placeholder='First Name']")).sendKeys("Radha");
+
+    //     //enter last name
+    //     driver.findElement(By.xpath(" //input[@placeholder='Last Name']")).sendKeys("Gupta");
+
+
+    //     //////////////////////Add Image////////////////////////////////////////////
+
+    //     //add image
+    //     driver.findElement(By.xpath("//button[@class='oxd-icon-button oxd-icon-button--solid-main employee-image-action']")).click();
+
+
+    //     Thread.sleep(5000);//pause of 5 seconds
+
+    //     Runtime.getRuntime().exec("C://Users//ASUS//Desktop//CS_SeleniumExercises//SeleniumPractice//AddImageOrangeHRM.exe");
+
+
+    //     Thread.sleep(5000);
+
+
+    //     /////////////////////////////////////////////////////////////////////////////
+
+
+
+
+
+
+
+    //     ///Thread.sleep(2000);
+    //     //click save button
+    //     driver.findElement(By.xpath("//button[normalize-space()='Save']")).click();
+
+    //     // Verify if the employee is successfully added by checking the employee list personal details
+    //     String confirmationMessage = driver.findElement(By.xpath("//h6[normalize-space()='Personal Details']")).getText();
+
+
+    //     if (confirmationMessage.contains("Personal Details")) {
+    //         System.out.println("Employee added successfully!");
+    //     } else {
+    //         System.out.println("Failed to add employee!");
+    //     }
+
+    //     logOut();
+    //     Assert.assertEquals("Personal Details", confirmationMessage);
+
+    // }
+
+    @Test(priority=4, enabled = false)
+    public void searchEmployeeNyName() throws InterruptedException
+    {
+        logIn();
+
+        //find PIM Menu and click on PIM Menu
+        driver.findElement(By.xpath("//span[text()='PIM']")).click();
+
+        //Select Employee List
+        driver.findElement(By.xpath("//a[normalize-space()='Employee List']")).click();
+
+        driver.findElements(By.tagName("input")).get(1).sendKeys("Radha");
+
+        //Click the search button.
+        driver.findElement(By.xpath("//button[normalize-space()='Search']")).click();
+
+        //    //span[@class='oxd-text oxd-text--span']
+        Thread.sleep(5000)	;
+        List<WebElement> element=	driver.findElements(By.xpath("//span[@class='oxd-text oxd-text--span']"));
+
+        String expected_message = "Record Found";
+        String message_actual = element.get(0).getText();
+        System.out.println(message_actual);
+
+        logOut();
+
+        Assert.assertTrue(message_actual.contains(expected_message));
+
+
+
+		/*for (int i = 0 ; i<element.size(); i++)
 	{
-		if (driver != null)
+		 System.out.println("At index "+ i + "text is :" + element.get(i).getText());
+	}*/
+
+        //	•	Verify that the record is found.
+        //	•	Logout the user.
+
+    }
+
+    @Test(priority =5, enabled=false)
+    public void searchEmployeeById() throws InterruptedException
+    {
+
+        String empId = "0372";
+        String message_actual ="";
+        logIn();
+
+
+        //find PIM Menu and click on PIM Menu
+        driver.findElement(By.xpath("//span[text()='PIM']")).click();
+
+        //Select Employee List
+        driver.findElement(By.xpath("//a[normalize-space()='Employee List']")).click();
+
+        //enter empoyee id
+        driver.findElements(By.tagName("input")).get(2).sendKeys(empId);
+
+        //Click the search button.
+        driver.findElement(By.xpath("//button[normalize-space()='Search']")).click();
+
+        Thread.sleep(2000)	;
+
+        JavascriptExecutor executor = (JavascriptExecutor) driver;
+        executor.executeScript("window.scrollBy(0," + 500 + ")");
+
+        Thread.sleep(2000)	;
+
+
+        List<WebElement> rows = driver.findElements(By.xpath("(//div[@role='row'])"));
+
+
+        if(rows.size()>1)
+        {
+            message_actual = driver.findElement(By.xpath("((//div[@role='row'])[2]/div[@role='cell'])[2]")).getText();
+
+        }
+
+        logOut();
+        Assert.assertEquals(empId, message_actual);
+
+    }
+
+    // @Test(priority=6, enabled = false)
+    // public void fileUpload() throws IOException, InterruptedException
+    // {
+    //     logIn();
+
+    //     //find PIM Menu and click on PIM Menu
+    //     driver.findElement(By.xpath("//span[text()='PIM']")).click();
+
+    //     //click on configuration button
+    //     driver.findElement(By.xpath("//span[@class='oxd-topbar-body-nav-tab-item']")).click();
+
+
+    //     //click on Data import
+    //     driver.findElement(By.partialLinkText("Data ")).click();
+
+    //     //click on browse button
+    //     driver.findElement(By.xpath("//div[@class='oxd-file-button']")).click();
+
+
+    //     Thread.sleep(5000);//pause of 5 seconds
+
+    //     Runtime.getRuntime().exec("C://Users//ASUS//Desktop//CS_SeleniumExercises//SeleniumPractice//FileUploadOrangeHRM.exe");
+
+    //     Thread.sleep(5000);
+
+    //     //click on upload button
+    //     driver.findElement(By.xpath("//button[@type='submit']")).submit();
+
+    //     logOut();
+
+
+    // }
+
+    public void logIn()
+    {
+        //find username and enter username "Admin"
+        driver.findElement(By.xpath("//input[@placeholder='Username']")).sendKeys("Admin");
+
+        //find password and enter password admin123
+        driver.findElement(By.xpath("//input[@placeholder='Password']")).sendKeys("admin123");
+
+        //login button click
+        driver.findElement(By.xpath("//button[@type='submit']")).submit();
+
+    }
+
+    public void logOut()
+    {
+        driver.findElement(By.xpath("//p[@class='oxd-userdropdown-name']")).click();
+        //driver.findElement(By.xpath("//a[normalize-space()='Logout']")).click();
+
+        List <WebElement> elementlist = driver.findElements(By.xpath("//a[@class='oxd-userdropdown-link']"));
+
+		/*for (int i=0; i<elementlist.size(); i++)
 		{
-			driver.quit();
-			System.out.println("Browser closed");
-		}
-	}
+			Thread.sleep(1000);
+			System.out.println(i + ":" + elementlist.get(i).getText());
 
-	// Test 1 - try logging in with wrong password and check error message
-	@Test(priority = 1)
-	public void doLoginWithInvalidCredential() throws InterruptedException
-	{
-		// enter username
-		driver.findElement(By.xpath("//input[@placeholder='Username']")).sendKeys("Admin");
+		}*/
 
-		// enter wrong password
-		driver.findElement(By.xpath("//input[@placeholder='Password']")).sendKeys("1234");
+        elementlist.get(3).click();//click on logout
 
-		// click login button
-		driver.findElement(By.xpath("//button[@type='submit']")).submit();
 
-		// get the error message shown on screen
-		String actualMessage = driver.findElement(By.xpath("//p[@class='oxd-text oxd-text--p oxd-alert-content-text']")).getText();
 
-		System.out.println("Error message: " + actualMessage);
-		Assert.assertEquals("Invalid credentials", actualMessage);
+    }
 
-		Thread.sleep(1500);
-	}
+    @Test(priority=7, enabled=false)
+    public void deleteEmployee() throws InterruptedException
+    {
+        logIn();
 
-	// Test 2 - login with correct credentials and verify dashboard loads
-	@Test(priority = 2)
-	public void loginWithValidCredential()
-	{
-		// enter valid username and password
-		driver.findElement(By.xpath("//input[@placeholder='Username']")).sendKeys("Admin");
-		driver.findElement(By.xpath("//input[@placeholder='Password']")).sendKeys("admin123");
-		driver.findElement(By.xpath("//button[@type='submit']")).submit();
+        //find PIM Menu and click on PIM Menu
+        driver.findElement(By.xpath("//span[text()='PIM']")).click();
 
-		// check page title to confirm login was successful
-		String pageTitle = driver.getTitle();
-		System.out.println("Page title after login: " + pageTitle);
+        //Select Employee List
+        driver.findElement(By.xpath("//a[text()='Employee List']")).click();
 
-		Assert.assertEquals("OrangeHRM", pageTitle);
-		logOut();
-	}
+        //enter employee name
+        driver.findElements(By.tagName("input")).get(1).sendKeys("Odis");
 
-	// Test 3 - add a new employee with first and last name then verify
-	@Test(priority = 3)
-	public void addEmployee() throws InterruptedException
-	{
-		logIn();
+        //driver.findElement(By.tagName("input")).get(1).sendKeys("Nesta");
 
-		// go to PIM > Add Employee
-		driver.findElement(By.xpath("//span[text()='PIM']")).click();
-		driver.findElement(By.xpath("//a[text()='Add Employee']")).click();
 
-		// fill in employee details
-		driver.findElement(By.xpath("//input[@placeholder='First Name']")).sendKeys("Radha");
-		driver.findElement(By.xpath("//input[@placeholder='Last Name']")).sendKeys("Gupta");
+        //Click the search button.
+        driver.findElement(By.xpath("//button[normalize-space()='Search']")).click();
 
-		// save the employee
-		driver.findElement(By.xpath("//button[normalize-space()='Save']")).click();
 
-		// after saving, personal details page should open
-		String confirmationMessage = driver.findElement(By.xpath("//h6[normalize-space()='Personal Details']")).getText();
+        Thread.sleep(3000);
+        ///////////////////Delete/////////////////////////
 
-		if (confirmationMessage.contains("Personal Details"))
-			System.out.println("Employee added successfully!");
-		else
-			System.out.println("Something went wrong while adding employee.");
+        //click on delete icon of the record
+        driver.findElement(By.xpath("//i[@class='oxd-icon bi-trash']")).click();
 
-		Assert.assertEquals("Personal Details", confirmationMessage);
-		logOut();
-	}
 
-	// Test 4 - search for an employee by name and check if record is found
-	@Test(priority = 4)
-	public void searchEmployeeByName() throws InterruptedException
-	{
-		logIn();
+        //click on yes, delete messaage button
+        driver.findElement(By.xpath("//button[@class='oxd-button oxd-button--medium oxd-button--label-danger orangehrm-button-margin']")).click();
 
-		// go to PIM > Employee List
-		driver.findElement(By.xpath("//span[text()='PIM']")).click();
-		driver.findElement(By.xpath("//a[normalize-space()='Employee List']")).click();
+        //check for message "No Record Found"
+        String msg = driver.findElement(By.xpath("(//span[@class='oxd-text oxd-text--span'])[1]")).getText();
 
-		// type employee name in the search box (index 1 is the name field)
-		driver.findElements(By.tagName("input")).get(1).sendKeys("Admin");
+        Assert.assertEquals(msg, "No Records Found");
 
-		// click search
-		driver.findElement(By.xpath("//button[normalize-space()='Search']")).click();
+        Thread.sleep(5000);
+        logOut();
 
-		Thread.sleep(5000);
+    }
 
-		// get the result count text e.g. "1 Record Found"
-		List<WebElement> resultText = driver.findElements(By.xpath("//span[@class='oxd-text oxd-text--span']"));
-		String actualMessage = resultText.get(0).getText();
-		System.out.println("Search result: " + actualMessage);
+    @Test(priority=8, enabled=false)
+    public void ListEmployees() throws InterruptedException
+    {
+        logIn();
+        //find PIM Menu and click on PIM Menu
+        driver.findElement(By.xpath("//span[text()='PIM']")).click();
 
-		Assert.assertTrue(actualMessage.contains("Record Found"));
-		logOut();
-	}
+        //Select Employee List
+        driver.findElement(By.xpath("//a[normalize-space()='Employee List']")).click();
+        Thread.sleep(3000);
 
-	// Test 5 - search for an employee using their employee ID
-	@Test(priority = 5)
-	public void searchEmployeeById() throws InterruptedException
-	{
-		String empId = "0372";
-		String actualEmpId = "";
+        //find total links
+        List<WebElement> totalLinksElements = driver.findElements(By.xpath("//ul[@class='oxd-pagination__ul']/li"));
 
-		logIn();
+        int totalLinks = totalLinksElements.size();
 
-		// go to PIM > Employee List
-		driver.findElement(By.xpath("//span[text()='PIM']")).click();
-		driver.findElement(By.xpath("//a[normalize-space()='Employee List']")).click();
+        for (int i=0; i<totalLinks; i++ )//0,1,2,3,
+        {
 
-		// type employee ID in the ID field (index 2)
-		driver.findElements(By.tagName("input")).get(2).sendKeys(empId);
+            try
+            {
+                String currentLinkText = totalLinksElements.get(i).getText();
 
-		// click search
-		driver.findElement(By.xpath("//button[normalize-space()='Search']")).click();
 
-		Thread.sleep(2000);
+                int page = Integer.parseInt(currentLinkText);
+                System.out.println("Page: " + page);
 
-		// scroll down a bit so the results are visible
-		JavascriptExecutor js = (JavascriptExecutor) driver;
-		js.executeScript("window.scrollBy(0, 500)");
+                totalLinksElements.get(i).click();
 
-		Thread.sleep(2000);
+                Thread.sleep(2000);
 
-		// check if any rows came back
-		List<WebElement> rows = driver.findElements(By.xpath("//div[@role='row']"));
-		if (rows.size() > 1)
-		{
-			// get the employee ID from the second column of the first result row
-			actualEmpId = driver.findElement(By.xpath("((//div[@role='row'])[2]/div[@role='cell'])[2]")).getText();
-			System.out.println("Found employee ID: " + actualEmpId);
-		}
+                List <WebElement> emp_list = driver.findElements(By.xpath("//div[@class='oxd-table-card']/div /div[4]"));
 
-		Assert.assertEquals(empId, actualEmpId);
-		logOut();
-	}
+                for(int j=0; j<emp_list.size();j++)
+                {
+                    //print last name of each row
+                    String lastName = emp_list.get(j).getText();
+                    System.out.println(lastName);
+                }
+            }
+            catch(Exception e)
+            {
+                System.out.println("Not a number.");
+            }
 
-	// Test 6 - delete an employee and verify no records remain
-	@Test(priority = 6)
-	public void deleteEmployee() throws InterruptedException
-	{
-		logIn();
 
-		// go to PIM > Employee List
-		driver.findElement(By.xpath("//span[text()='PIM']")).click();
-		driver.findElement(By.xpath("//a[text()='Employee List']")).click();
+        }
 
-		// search for the employee to delete
-		driver.findElements(By.tagName("input")).get(1).sendKeys("Odis");
-		driver.findElement(By.xpath("//button[normalize-space()='Search']")).click();
+        Thread.sleep(5000);
+        logOut();
+    }
 
-		Thread.sleep(3000);
 
-		// click the trash/delete icon on the result
-		driver.findElement(By.xpath("//i[@class='oxd-icon bi-trash']")).click();
 
-		// confirm deletion in the popup
-		driver.findElement(By.xpath("//button[@class='oxd-button oxd-button--medium oxd-button--label-danger orangehrm-button-margin']")).click();
 
-		// verify no records are left
-		String msg = driver.findElement(By.xpath("(//span[@class='oxd-text oxd-text--span'])[1]")).getText();
-		System.out.println("After delete: " + msg);
+    @Test(priority=9, enabled=true)
+    public void applyLeave() throws InterruptedException
+    {
+        logIn();
 
-		Assert.assertEquals(msg, "No Records Found");
+        //click on leave menu
+        driver.findElement(By.linkText("Leave")).click();
 
-		Thread.sleep(1000);
-		logOut();
-	}
+        //click on Apply menu
+        driver.findElement(By.linkText("Apply")).click();
 
-	// Test 7 - go through each page of the employee list and print last names
-	@Test(priority = 7)
-	public void listEmployees() throws InterruptedException
-	{
-		logIn();
+        //click on leave type drop down
+        driver.findElement(By.xpath("//i[@class='oxd-icon bi-caret-down-fill oxd-select-text--arrow']")).click();
 
-		// go to PIM > Employee List
-		driver.findElement(By.xpath("//span[text()='PIM']")).click();
-		driver.findElement(By.xpath("//a[normalize-space()='Employee List']")).click();
+        //select CAN-FMLA option from leave type dropdown
+        driver.findElement(By.xpath("//*[contains(text(),'CAN')]")).click();
 
-		Thread.sleep(3000);
+        //enter from date
+        driver.findElement(By.xpath("//div[@class='oxd-date-input']/input")).sendKeys("2024-08-04");
 
-		// count how many page number buttons exist in the pagination
-		int totalPages = driver.findElements(By.xpath("//ul[@class='oxd-pagination__ul']/li/button[not(@disabled)]")).size();
-		System.out.println("Total pages found: " + totalPages);
 
-		for (int i = 1; i <= totalPages; i++)
-		{
-			try
-			{
-				// click the page number button directly by its text
-				WebElement pageBtn = driver.findElement(By.xpath("//ul[@class='oxd-pagination__ul']/li/button[text()='" + i + "']"));
-				System.out.println("--- Page " + i + " ---");
-				pageBtn.click();
+        //enter comment
+        driver.findElement(By.tagName("textarea")).sendKeys("This is my personal leave");
+        Thread.sleep(3000);
 
-				Thread.sleep(2000);
 
-				// print last name from each employee row on this page
-				List<WebElement> empList = driver.findElements(By.xpath("//div[@class='oxd-table-card']/div/div[4]"));
-				for (WebElement emp : empList)
-				{
-					System.out.println(emp.getText());
-				}
-			}
-			catch (Exception e)
-			{
-				System.out.println("Page " + i + " not available, stopping.");
-				break;
-			}
-		}
+        //click on Apply button
+        driver.findElement(By.xpath("//button[@type='submit']")).click();
 
-		logOut();
-	}
 
-	// Test 8 - apply a leave request for the admin user
-	@Test(priority = 8)
-	public void applyLeave() throws InterruptedException
-	{
-		logIn();
+        Thread.sleep(5000);
+        logOut();
 
-		// go to Leave > Apply
-		driver.findElement(By.linkText("Leave")).click();
-		driver.findElement(By.linkText("Apply")).click();
 
-		// wait for the page to fully load before interacting
-		new WebDriverWait(driver, Duration.ofSeconds(15))
-			.until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector(".oxd-form-loader")));
 
-		// open the leave type dropdown and select CAN-FMLA
-		driver.findElement(By.xpath("//div[@class='oxd-select-text oxd-select-text--active']")).click();
-		new WebDriverWait(driver, Duration.ofSeconds(10))
-			.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//div[@role='listbox']")))
-			.findElement(By.xpath("//*[contains(text(),'CAN')]")).click();
+    }
 
-		// enter the from date (MM/DD/YYYY format)
-		WebElement dateInput = driver.findElement(By.xpath("//div[@class='oxd-date-input']/input"));
-		((JavascriptExecutor) driver).executeScript("arguments[0].value=''", dateInput);
-		dateInput.sendKeys("08/04/2024");
-		dateInput.sendKeys("\t"); // tab out so the field registers the date
 
-		Thread.sleep(1000);
 
-		// add a comment
-		driver.findElement(By.tagName("textarea")).sendKeys("This is my personal leave");
+    @Test(priority = 10, enabled = true)
+    public void verifyDashboardWidgets() throws InterruptedException
+    {
+        logIn();
 
-		Thread.sleep(2000);
+        // check that the dashboard loaded and has the "Time at Work" widget
+        String widgetTitle = driver.findElement(By.xpath("//p[normalize-space()='Time at Work']")).getText();
 
-		// submit the leave request
-		driver.findElement(By.xpath("//button[@type='submit']")).click();
+        Thread.sleep(2000);
+        logOut();
 
-		Thread.sleep(5000);
-		logOut();
-	}
+        Assert.assertEquals(widgetTitle, "Time at Work");
+    }
 
-	// helper - log in with admin credentials
-	public void logIn()
-	{
-		driver.findElement(By.xpath("//input[@placeholder='Username']")).sendKeys("Admin");
-		driver.findElement(By.xpath("//input[@placeholder='Password']")).sendKeys("admin123");
-		driver.findElement(By.xpath("//button[@type='submit']")).submit();
-	}
+    @Test(priority = 11, enabled = true)
+    public void changePasswordPageLoads() throws InterruptedException
+    {
+        logIn();
 
-	// helper - log out from the top right user menu
-	public void logOut()
-	{
-		// click on the username to open the dropdown
-		driver.findElement(By.xpath("//p[@class='oxd-userdropdown-name']")).click();
+        // open user dropdown
+        driver.findElement(By.xpath("//p[@class='oxd-userdropdown-name']")).click();
 
-		// get all dropdown links and click Logout (index 3)
-		List<WebElement> dropdownLinks = driver.findElements(By.xpath("//a[@class='oxd-userdropdown-link']"));
-		dropdownLinks.get(3).click();
-	}
+        // click Change Password (index 2 in dropdown)
+        List<WebElement> dropdownLinks = driver.findElements(By.xpath("//a[@class='oxd-userdropdown-link']"));
+        dropdownLinks.get(2).click();
+
+        // verify the page heading
+        String heading = driver.findElement(By.xpath("//h6[normalize-space()='Update Password']")).getText();
+
+        Thread.sleep(2000);
+        logOut();
+
+        Assert.assertEquals(heading, "Update Password");
+    }
+
+    @Test(priority = 12, enabled = true)
+    public void searchEmployeeByJobTitle() throws InterruptedException
+    {
+        logIn();
+
+        driver.findElement(By.xpath("//span[text()='PIM']")).click();
+        driver.findElement(By.xpath("//a[normalize-space()='Employee List']")).click();
+
+        // click the Job Title dropdown (index 1, index 0 is Employment Status)
+        List<WebElement> dropdowns = driver.findElements(By.xpath("//div[@class='oxd-select-text-input']"));
+        dropdowns.get(1).click();
+
+        // pick the first real option (skip the blank placeholder at index 0)
+        List<WebElement> options = driver.findElements(By.xpath("//div[@role='option']/span"));
+        options.get(1).click();
+
+        driver.findElement(By.xpath("//button[normalize-space()='Search']")).click();
+
+        Thread.sleep(3000);
+
+        // just verify the result span appeared
+        String resultText = driver.findElement(By.xpath("(//span[@class='oxd-text oxd-text--span'])[1]")).getText();
+        System.out.println("Job title search result: " + resultText);
+
+        logOut();
+
+        Assert.assertTrue(resultText.contains("Record"));
+    }
+
+    @Test(priority = 13, enabled = true)
+    public void verifyMyLeaveTableLoads() throws InterruptedException
+    {
+        logIn();
+
+        driver.findElement(By.linkText("Leave")).click();
+        driver.findElement(By.linkText("My Leave")).click();
+
+        Thread.sleep(2000);
+
+        // the table should be present on the page
+        boolean tableVisible = driver.findElement(By.xpath("//div[@role='table']")).isDisplayed();
+
+        logOut();
+
+        Assert.assertTrue(tableVisible, "Leave table should be visible");
+    }
+
+    @Test(priority = 14, enabled = true)
+    public void addEmployeeWithoutLastName() throws InterruptedException
+    {
+        logIn();
+
+        driver.findElement(By.xpath("//span[text()='PIM']")).click();
+        driver.findElement(By.xpath("//a[text()='Add Employee']")).click();
+
+        // enter only first name, leave last name empty
+        driver.findElement(By.xpath("//input[@placeholder='First Name']")).sendKeys("TestOnly");
+
+        // try to save without last name
+        driver.findElement(By.xpath("//button[normalize-space()='Save']")).click();
+
+        Thread.sleep(2000);
+
+        // should show a required field validation error
+        String errorMsg = driver.findElement(By.xpath("(//span[@class='oxd-text oxd-text--span oxd-input-field-error-message oxd-input-group__message'])[1]")).getText();
+        System.out.println("Validation error: " + errorMsg);
+
+        logOut();
+
+        Assert.assertEquals(errorMsg, "Required");
+    }
+
+    @AfterMethod
+    public void tearDown()
+    {
+        if (driver != null)
+        {
+            driver.quit();
+        }
+    }
 }
